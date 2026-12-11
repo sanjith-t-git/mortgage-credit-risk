@@ -36,9 +36,10 @@ class Scorecard:
     variables: list[str]
     iv: pd.Series
     dropped: dict[str, str] = field(default_factory=dict)
+    features: list[str] = field(default_factory=lambda: list(FEATURES))
 
     def woe(self, X: pd.DataFrame) -> pd.DataFrame:
-        return self.binning.transform(X[FEATURES], metric="woe")[self.variables]
+        return self.binning.transform(X[self.features], metric="woe")[self.variables]
 
     def logit(self, X: pd.DataFrame) -> np.ndarray:
         return self.lr.decision_function(self.woe(X).to_numpy())
@@ -57,7 +58,12 @@ class Scorecard:
     def score(self, X: pd.DataFrame) -> np.ndarray:
         return OFFSET - FACTOR * self.logit(X)
 
-    def points_table(self) -> pd.DataFrame:
+    def max_points(self) -> pd.Series:
+        """Best attainable (unrounded) points per variable, the reference for reason codes."""
+        t = self.points_table(rounded=False)
+        return t.groupby("variable")["points"].max()
+
+    def points_table(self, rounded: bool = True) -> pd.DataFrame:
         """The scorecard as a bank would print it: variable, bin, WoE, points."""
         b = dict(zip(self.variables, self.lr.coef_[0]))
         n = len(self.variables)
@@ -72,16 +78,17 @@ class Scorecard:
                 rows.append(
                     {"variable": v, "bin": str(r["Bin"]), "count": int(r["Count"]),
                      "event_rate": float(r["Event rate"]), "woe": float(r["WoE"]),
-                     "points": int(round(pts))}
+                     "points": int(round(pts)) if rounded else float(pts)}
                 )
         return pd.DataFrame(rows)
 
 
-def fit_scorecard(X: pd.DataFrame, y: np.ndarray) -> Scorecard:
-    params = {v: {"monotonic_trend": _trend(v)} for v in FEATURES}
+def fit_scorecard(X: pd.DataFrame, y: np.ndarray, features: list[str] | None = None) -> Scorecard:
+    features = list(features or FEATURES)
+    params = {v: {"monotonic_trend": _trend(v)} for v in features}
     bp = BinningProcess(
-        variable_names=FEATURES,
-        categorical_variables=CATEGORICAL,
+        variable_names=features,
+        categorical_variables=[c for c in CATEGORICAL if c in features],
         max_n_bins=8,
         # the default pre-binning merges any category under 5% of loans before the
         # optimizer sees it, which silently erased investor properties (4% of loans,
@@ -90,7 +97,7 @@ def fit_scorecard(X: pd.DataFrame, y: np.ndarray) -> Scorecard:
         min_bin_size=0.015,
         binning_fit_params=params,
     )
-    bp.fit(X[FEATURES], y)
+    bp.fit(X[features], y)
     summary = bp.summary().set_index("name")
     iv = summary["iv"].astype(float).sort_values(ascending=False)
 
@@ -101,7 +108,7 @@ def fit_scorecard(X: pd.DataFrame, y: np.ndarray) -> Scorecard:
     # agree; a flipped sign means the variable is fighting a correlated one (e.g. LTV vs
     # CLTV) and its points would run backwards, which a validator would reject.
     while True:
-        W = bp.transform(X[FEATURES], metric="woe")[variables].to_numpy()
+        W = bp.transform(X[features], metric="woe")[variables].to_numpy()
         lr = LogisticRegression(C=1.0, max_iter=2000)
         lr.fit(W, y)
         coef = pd.Series(lr.coef_[0], index=variables)
@@ -112,7 +119,7 @@ def fit_scorecard(X: pd.DataFrame, y: np.ndarray) -> Scorecard:
         worst = wrong.abs().idxmin() if len(wrong) > 1 else wrong.index[0]
         dropped[worst] = "coefficient sign flipped (collinear with a stronger variable)"
         variables.remove(worst)
-    return Scorecard(bp, lr, variables, iv, dropped)
+    return Scorecard(bp, lr, variables, iv, dropped, features)
 
 
 # ---------------------------------------------------------------- LightGBM

@@ -1,0 +1,5 @@
+scenario,weight,pd_24m_pct,lgd_pct,lifetime_reserve_musd,reserve_bps_of_balance
+baseline,0.6,0.526,5.109,23.78,4.603
+adverse,0.3,0.939,11.149,92.561,17.917
+severe,0.1,1.674,24.33,360.285,69.738
+weighted,1.0,,,78.065,15.111

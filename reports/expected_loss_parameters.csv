@@ -1,0 +1,10 @@
+,value
+lgd_training_defaults,0.0529
+lgd_crisis_defaults,0.2517
+ccf_ead_over_orig_upb,0.9809
+lifetime_over_24m_loss_multiplier,2.2036
+lifetime_vintages_still_active_pct,9.3955
+severe_pd_multiplier,3.1817
+severe_lgd_multiplier,4.7618
+adverse_pd_multiplier,1.7837
+adverse_lgd_multiplier,2.1821

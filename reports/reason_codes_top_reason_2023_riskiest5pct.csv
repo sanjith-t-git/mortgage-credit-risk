@@ -1,0 +1,7 @@
+top_reason,scorecard_pct,lightgbm_pct
+Credit score too low,91.2,67.5
+Loan priced above market rate (lender risk pricing),7.8,15.2
+Loan amount in a higher-risk range,0.8,0.0
+Loan amount too high relative to property value,0.2,8.3
+No credit score available,0.0,0.0
+Single borrower on the loan,0.0,8.9
