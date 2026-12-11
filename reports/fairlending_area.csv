@@ -1,0 +1,5 @@
+area_group,loans,mean_score,approval_rate,actual_default_rate,predicted_default_rate,air_vs_reference,expected_over_actual,auc_within_group
+High (top third),50014,697.0492,0.9084,0.0121,0.005,1.0164,0.4127,0.786
+Low (bottom third of metros),50778,695.3549,0.8938,0.0102,0.0055,1.0,0.5409,0.8036
+Middle third,49355,699.5396,0.92,0.01,0.0046,1.0294,0.4588,0.7921
+Outside metro areas / no HMDA match,20030,687.8169,0.8453,0.0177,0.007,0.9458,0.3945,0.7653

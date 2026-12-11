@@ -16,14 +16,12 @@ Run: python -m mcr.hmda
 from __future__ import annotations
 
 import json
-import ssl
+import subprocess
 import sys
 import time
 import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-import certifi
 import pandas as pd
 
 from mcr.config import PROJECT_ROOT, load_config
@@ -36,21 +34,19 @@ RACES = ["White", "Black or African American", "Asian", "American Indian or Alas
 ETHNICITIES = ["Hispanic or Latino", "Not Hispanic or Latino", "Joint", "Ethnicity Not Available",
                "Free Form Text Only"]
 CACHE = PROJECT_ROOT / "data" / "external"
-USER_AGENT = "mortgage-credit-risk-research/0.1"
-SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
 
 
 def _get(path: str, params: dict) -> dict:
+    """GET via the curl command-line tool (the API rejects Python's HTTP client with 403)."""
     url = f"{BASE}/{path}?" + urllib.parse.urlencode(params, safe=",")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"})
     for attempt in range(4):
-        try:
-            with urllib.request.urlopen(req, timeout=60, context=SSL_CONTEXT) as r:
-                return json.loads(r.read())
-        except Exception:  # noqa: BLE001 - network hiccups: back off and retry
-            if attempt == 3:
-                raise
-            time.sleep(2 ** attempt)
+        r = subprocess.run(["curl", "-sS", "--fail", "--compressed", "-m", "60", url],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            return json.loads(r.stdout)
+        if attempt == 3:
+            raise RuntimeError(f"HMDA request failed: {r.stderr.strip()} ({url})")
+        time.sleep(2 ** attempt)
     raise RuntimeError("unreachable")
 
 

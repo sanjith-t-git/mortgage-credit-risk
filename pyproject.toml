@@ -14,7 +14,6 @@ dependencies = [
   "shap==0.51.0",
   "matplotlib==3.11.2",
   "PyYAML==6.0.4",
-  "certifi==2026.11.20",
 ]
 
 [project.optional-dependencies]
