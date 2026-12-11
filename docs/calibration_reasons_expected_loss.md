@@ -21,7 +21,7 @@ AUC says whether the model *ranks* loans correctly. Calibration says whether a 2
 | **Crisis 2006–2008** | 0.25 | **0.31** |
 | **Recent 2021–2024** | 0.32 | **0.45** |
 
-LightGBM behaves the same way: 0.33 in the crisis and 0.62 recently after recalibration. Full table: `reports/calibration_by_split.csv`.
+LightGBM behaves the same way: 0.33 in the crisis and 0.64 recently after recalibration. Full table: `reports/calibration_by_split.csv`.
 
 ![Calibration by risk decile](../reports/calibration_reliability.png)
 
@@ -40,16 +40,16 @@ Each variable maps to a plain-English reason, with a separate reason when the va
 
 | Top reason | Scorecard | LightGBM |
 |---|---|---|
-| Credit score too low | 91% | 68% |
-| Loan priced above market rate | 8% | 15% |
-| Single borrower on the loan | 0% | 9% |
-| Loan amount too high relative to property value | 0.2% | 8% |
+| Credit score too low | 91% | 65% |
+| Loan amount too high relative to property value | 0.2% | 20% |
+| Loan priced above market rate | 8% | 12% |
+| Single borrower on the loan | 0% | 4% |
 
-The two models give the same top reason for 75% of these loans, and 77% of their top-4 reasons overlap. Examples: `reports/reason_code_examples.csv`.
+The two models give the same top reason for 70% of these loans, and 77% of their top-4 reasons overlap. Examples: `reports/reason_code_examples.csv`.
 
 **Two problems a compliance reviewer would raise, and how they're handled:**
 1. **Rate spread is the lender's own pricing, not a fact about the applicant.** It can't be a reason on an adverse action notice. For a decision-time model it should be removed. A scorecard refit without it loses little ranking power: AUC 0.808 vs 0.823 in normal years, 0.765 vs 0.782 in the crisis, 0.724 vs 0.732 for COVID, and 0.793 vs 0.791 in recent years (`reports/scorecard_without_rate_spread.csv`). The version with rate spread stays the portfolio-risk model, used for reserves and monitoring, where pricing is a legitimate input.
-2. **"Single borrower on the loan"** can stand in for marital status, which ECOA protects. It shows up as LightGBM's top reason for 9% of high-risk loans. This is taken to the fair lending review (step 10) to test for disparate impact and justify or remove the variable.
+2. **"Single borrower on the loan"** can stand in for marital status, which ECOA protects. It is rarely the *top* reason (4% of these high-risk loans for LightGBM), but it is among the top four reasons for 76% of them with the scorecard and 79% with LightGBM. This is taken to the fair lending review (step 10) to test for disparate impact and justify or remove the variable.
 
 ## 3. Expected loss, CECL style
 

@@ -200,8 +200,8 @@ def main(argv: list[str] | None = None) -> int:
     delete_raw = cfg["delete_raw_after_convert"] and not args.keep_raw
     years = args.years or available_years(cfg)
     if not years:
-        print(f"No {cfg['file_prefix']}_YYYY folders in {cfg['raw_dir']}")
-        return 1
+        print(f"Nothing to convert: no {cfg['file_prefix']}_YYYY folders in {cfg['raw_dir']}")
+        return 0
 
     con = duckdb.connect()
     con.execute(f"SET memory_limit='{cfg['duckdb_memory_limit']}'")

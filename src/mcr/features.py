@@ -81,6 +81,7 @@ def load_frame(loans_path, include_unmodeled: bool = False) -> pd.DataFrame:
                ln(l.orig_upb) AS log_upb
         FROM l JOIN m USING (vintage, vintage_q, term_bucket)
         {where}
+        ORDER BY l.loan_id  -- fixed row order: results must not depend on DuckDB's scan order
         """
     ).df()
     df["orig_rate"] = df["orig_rate"].astype(float)

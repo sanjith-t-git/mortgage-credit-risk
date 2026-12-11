@@ -151,6 +151,8 @@ LGB_PARAMS = {
     "cat_smooth": 50,
     "verbose": -1,
     "seed": 7,
+    "deterministic": True,  # same data + seed -> identical trees on every run
+    "force_row_wise": True,
     "num_threads": 4,
 }
 

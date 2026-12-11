@@ -7,3 +7,7 @@ __pycache__/
 .DS_Store
 *.egg-info/
 artifacts/
+
+# working notes, kept local
+BRIEF.md
+PLAN.md

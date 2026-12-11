@@ -39,18 +39,18 @@ Information value ranking (`reports/scorecard_iv.csv`): credit score 1.37, rate 
 
 ## Model 2: LightGBM
 
-A gradient-boosted tree model, as the challenger. It has the same features (categoricals native, missing values native) and **monotone constraints**: predicted risk can only fall as FICO rises, and only rise with LTV, CLTV, DTI and rate spread. That keeps it explainable and defensible in a credit setting, where a model that gives a higher score to a lower FICO wouldn't pass validation. Early stopping on 2005 kept 125 trees. A test checks that the constraints hold.
+A gradient-boosted tree model, as the challenger. It has the same features (categoricals native, missing values native) and **monotone constraints**: predicted risk can only fall as FICO rises, and only rise with LTV, CLTV, DTI and rate spread. That keeps it explainable and defensible in a credit setting, where a model that gives a higher score to a lower FICO wouldn't pass validation. Early stopping on 2005 kept 137 trees. A test checks that the constraints hold.
 
 ## Results (out of time)
 
 | Period | Loans | Actual default rate | AUC scorecard | AUC LightGBM | KS scorecard | KS LightGBM |
 |---|---|---|---|---|---|---|
-| Train 1999–2004 | 296,956 | 0.95% | 0.862 | 0.877 | 0.57 | 0.60 |
-| Validation 2005 | 49,327 | 1.07% | 0.817 | 0.822 | 0.50 | 0.52 |
-| **Crisis 2006–2008** | 149,426 | 3.62% | 0.782 | 0.803 | 0.43 | 0.46 |
-| Normal 2009–2017 | 444,724 | 0.57% | 0.823 | 0.830 | 0.50 | 0.51 |
-| **COVID 2018–2020** | 149,600 | 0.52% | 0.732 | 0.737 | 0.36 | 0.36 |
-| Recent 2021–2024 | 170,177 | 1.16% | 0.791 | 0.806 | 0.44 | 0.47 |
+| Train 1999–2004 | 296,956 | 0.95% | 0.862 | 0.878 | 0.57 | 0.60 |
+| Validation 2005 | 49,327 | 1.07% | 0.817 | 0.821 | 0.50 | 0.51 |
+| **Crisis 2006–2008** | 149,426 | 3.62% | 0.782 | 0.805 | 0.43 | 0.46 |
+| Normal 2009–2017 | 444,724 | 0.57% | 0.823 | 0.831 | 0.50 | 0.51 |
+| **COVID 2018–2020** | 149,600 | 0.52% | 0.732 | 0.738 | 0.36 | 0.36 |
+| Recent 2021–2024 | 170,177 | 1.16% | 0.791 | 0.807 | 0.44 | 0.47 |
 
 Full tables: `reports/model_metrics_by_split.csv`, `reports/model_metrics_by_vintage.csv`.
 
@@ -58,9 +58,9 @@ Full tables: `reports/model_metrics_by_split.csv`, `reports/model_metrics_by_vin
 
 ### What this shows
 
-1. **Ranking held up through the 2008 crisis; the level did not.** Both models still ranked 2006–2008 loans well (AUC 0.78–0.80). But they predicted a 0.9–1.0% default rate against an actual 3.6%, and 4.9% for the 2007 cohort: a 4–5x underestimate. A model trained only on calm years can't know about a nationwide house-price collapse. This is why banks add macro overlays and stress scenarios on top of the PD model, rather than trusting it alone. Both come in the calibration and CECL steps.
+1. **Ranking held up through the 2008 crisis; the level did not.** Both models still ranked 2006–2008 loans well (AUC 0.78–0.81). But they predicted a 0.9–1.0% default rate against an actual 3.6%, and 4.9% for the 2007 cohort: a 4–5x underestimate. A model trained only on calm years can't know about a nationwide house-price collapse. This is why banks add macro overlays and stress scenarios on top of the PD model, rather than trusting it alone. Both come in the calibration and CECL steps.
 2. **COVID broke ranking more than the crisis did.** AUC fell to about 0.70 for the 2019 and 2020 cohorts. Defaults in those windows came mostly from job loss in 2020, which origination data can't predict as well as it predicts underwriting weakness.
-3. **LightGBM's edge is small and consistent.** It is 0.005–0.02 AUC higher in every period, with a larger edge in stress periods (+0.021 in the crisis, +0.015 recently). That's a real but modest gain. Many banks would keep the scorecard as the production model, for its transparency, and use LightGBM as a challenger and to point to missing interactions.
+3. **LightGBM's edge is small and consistent.** It is 0.005–0.023 AUC higher in every period, with the largest edge in stress periods (+0.023 in the crisis, +0.016 recently). That's a real but modest gain. Many banks would keep the scorecard as the production model, for its transparency, and use LightGBM as a challenger and to point to missing interactions.
 4. **Recent loans are drifting.** 2022–2024 loans default at 1.4–1.5% while both models predict 0.4–0.6%. Ranking is still decent (AUC 0.77–0.83), so the problem is level, not order: the population changed (higher DTI, higher rate spreads). The monitoring step will show when PSI would have flagged this.
 
 ### Notes for the fair lending review
