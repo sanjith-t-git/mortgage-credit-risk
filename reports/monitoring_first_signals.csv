@@ -1,0 +1,6 @@
+signal,first_quarter
+score PSI > 0.10 (watch),2008Q4
+score PSI > 0.25 (act),2009Q1
+expected/actual < 0.67 (PD 1.5x too low),2006Q4
+12-month early read: expected/actual < 0.67,2007Q3
+AUC < 0.75,2019Q1
