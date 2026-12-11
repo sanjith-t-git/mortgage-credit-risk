@@ -1,0 +1,9 @@
+# Paths are relative to the project folder unless absolute.
+# For the full dataset on an external SSD, point raw_dir and parquet_dir at the SSD.
+raw_dir: data/raw            # sample_YYYY/ folders (or historical_data_YYYY/ for the full dataset)
+parquet_dir: data/parquet    # orig/ and perf/ Parquet files, one per origination year
+file_prefix: sample          # "sample" or "historical_data"
+duckdb_memory_limit: 3GB
+duckdb_threads: 4
+min_free_disk_gb: 10         # stop if free disk would fall below this
+delete_raw_after_convert: true

@@ -1,0 +1,30 @@
+[project]
+name = "mortgage-credit-risk"
+version = "0.1.0"
+description = "Mortgage default risk model on Freddie Mac's Single-Family Loan-Level Dataset"
+requires-python = ">=3.11"
+dependencies = [
+  "duckdb==2.0.1",
+  "pyarrow==26.0.1",
+  "pandas==3.1.2",
+  "numpy==2.4.6",
+  "scikit-learn==1.9.1",
+  "lightgbm==4.7.0",
+  "optbinning==1.1.0",
+  "shap==0.51.0",
+  "matplotlib==3.11.2",
+  "PyYAML==6.0.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "openpyxl==3.1.5"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
