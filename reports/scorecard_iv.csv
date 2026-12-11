@@ -1,0 +1,16 @@
+variable,iv,label,in_scorecard,coefficient,note
+fico,1.3738,Credit score,True,-0.8161,
+rate_spread,0.5418,Interest rate above market rate at origination,True,-0.4388,
+orig_ltv,0.49,Loan-to-value ratio,True,-0.3487,
+orig_cltv,0.4256,Combined loan-to-value ratio,True,-0.166,
+mi_pct,0.3884,Mortgage insurance coverage,True,-0.0171,
+num_borrowers,0.2531,Number of borrowers,True,-0.719,
+term_bucket,0.2295,Loan term,True,-0.5496,
+orig_dti,0.1405,Debt-to-income ratio,True,-0.4325,
+channel,0.1249,Origination channel,True,-0.6505,
+log_upb,0.0973,Loan amount,True,-0.8154,
+property_type,0.0325,Property type,True,-0.7188,
+loan_purpose,0.0198,Loan purpose,False,,IV 0.020 < 0.02
+occupancy,0.0147,Occupancy type,False,,IV 0.015 < 0.02
+first_time_homebuyer,0.0123,First-time homebuyer,False,,IV 0.012 < 0.02
+num_units,0.0012,Number of units in property,False,,IV 0.001 < 0.02
