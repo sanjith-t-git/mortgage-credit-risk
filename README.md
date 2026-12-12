@@ -3,7 +3,7 @@
 A credit risk model for 30-year US mortgages, built the way a bank's credit risk team would build one: a logistic regression scorecard and a gradient-boosting challenger, tested only on years the models never saw, then taken through calibration, adverse-action reason codes, CECL-style expected loss, drift monitoring and a fair lending review.
 
 **Data:** Freddie Mac Single-Family Loan-Level Dataset, sample files: 1,375,000 loans originated 1999 to mid-2026 (50,000 per year) and 76 million monthly payment records through June 2026.
-**Stack:** Python, DuckDB on Parquet, optbinning, scikit-learn, LightGBM, public HMDA data from the CFPB API.
+**Stack:** Python, DuckDB on Parquet, optbinning, scikit-learn, LightGBM, public FHFA house price indexes and HMDA data from the CFPB API.
 
 ## Headline results
 
@@ -11,10 +11,11 @@ A credit risk model for 30-year US mortgages, built the way a bank's credit risk
 |---|---|
 | Does the model rank risk out of time? | Yes. Trained on 1999–2004 only, it reached AUC **0.82–0.83** on 2009–2017 loans and **0.78–0.81** in the 2008 crisis. |
 | Does it get the *level* right in a crisis? | No. It predicted about 1% defaults for 2006–2008 loans against an actual **3.6%**, and recalibrating on 2005 only gets it to 0.31 of actual. |
-| How wrong was expected loss in 2007? | **About 25x too low.** PD was 4x too low and loss severity 5x too low (5% in the training years vs 25% in the crisis). |
+| How wrong was expected loss in 2007? | **About 25x too low** without house prices: PD was 4x too low and loss severity 5x too low (5% in the training years vs 25% in the crisis). |
+| Do house prices fix it? | **Mostly the severity, half the frequency.** Matching each loan to its local FHFA house price index and refitting PD and LGD *without* crisis data, then feeding the actual price path, cuts the 2007 miss to about 4x. Crisis loss severity is predicted at 20–23% (actual 21–30%), and crisis AUC rises from 0.78 to 0.82. The other half of crisis defaults came from things house prices don't capture, such as unemployment. |
 | Would monitoring have caught it? | Not from new loans: score PSI stayed at 0.01–0.02 through 2007. Delinquency on the *existing* book rose about 45% during 2007, 6–12 months before origination-based signals. |
 | Is the model drifting now? | Yes. 2022–2024 loans default at about 1.5% vs a predicted 0.6%. Rate-spread and DTI PSI were in the "act" zone (above 0.25) when those loans were booked. |
-| CECL-style reserve for the 2021–2024 book | **$78M, or 0.15% of balance**, probability-weighted across baseline, adverse and severe scenarios (the baseline alone is $24M). |
+| CECL-style reserve for the 2021–2024 book | **$60M, or 0.12% of balance**, probability-weighted across three ZIP-level house price scenarios: long-run growth, half a 2007 replay, and a full 2007 replay (the baseline alone is $29M). |
 | Fair lending | No approval gap across metro areas by Black or Hispanic applicant share (adverse impact ratio 1.02). Single borrowers' ratio is 0.91: dropping the variable fixes it but costs 0.016 AUC. |
 | Better model? | LightGBM beats the scorecard by 0.005–0.023 AUC in every period, a modest gain that is largest in stress periods. |
 
@@ -30,7 +31,7 @@ A credit risk model for 30-year US mortgages, built the way a bank's credit risk
 | 4. Models | **Scorecard:** monotonic WoE bins, IV screening, sign-checked logistic regression, 600 points at 20:1 odds, 20 points to double the odds. **LightGBM:** monotone constraints on FICO, LTV, CLTV, DTI and rate spread. No geography, and rate *spread* rather than the rate level, which tracks the market. | [docs/models.md](docs/models.md) |
 | 5. Calibration | Platt and isotonic recalibration on 2005, with reliability by period. | [docs/calibration_reasons_expected_loss.md](docs/calibration_reasons_expected_loss.md) |
 | 6. Reason codes | Scorecard points below maximum and LightGBM tree SHAP, mapped to Reg B style reasons. | same |
-| 7. Expected loss | PD × LGD × EAD. LGD from Freddie's realized-loss fields, segmented by LTV, mortgage insurance and judicial-foreclosure state. Lifetime multiplier from a full post-crisis cycle; scenarios built from the crisis; 24-month backtest by year. | same |
+| 7. Expected loss | PD × LGD × EAD, from Freddie's realized-loss fields. **House prices** (FHFA index by 3-digit ZIP, public): a PD overlay on the local 2-year price change, and LGD on mark-to-market LTV, both fit with the crisis held out. 24-month backtest by year with actual prices; reserve under house price scenarios; lifetime multiplier from a full post-crisis cycle. | same |
 | 8. Monitoring | PSI on the score and inputs, plus 12- and 24-month calibration by origination quarter, with *when* each signal becomes knowable. | [docs/monitoring.md](docs/monitoring.md) |
 | 9. Fair lending | Adverse impact ratios by metro-area applicant mix (HMDA 2023) and by number of borrowers, plus a less-discriminatory-alternative test. | [docs/fair_lending.md](docs/fair_lending.md) |
 | Model document | Short SR 11-7 style development document: purpose, data, design, performance, limits, monitoring plan. | [MODEL_DOC.md](MODEL_DOC.md) |
@@ -52,7 +53,7 @@ Needs Python 3.11 and macOS or Linux. On macOS, LightGBM needs OpenMP: `brew ins
    make all
    ```
 
-`make all` converts the raw files (about 2 minutes, then deletes the raw text after checks), then rebuilds every table and chart in `reports/` and runs the 20 tests. After ingest, a full rebuild takes about 95 seconds on an Apple M2 with 8 GB of memory, peaking at about 2 GB. Results reproduce exactly: row order is fixed, and LightGBM runs in deterministic mode.
+`make all` converts the raw files (about 2 minutes, then deletes the raw text after checks), then rebuilds every table and chart in `reports/` and runs the 22 tests. After ingest, a full rebuild takes about 95 seconds on an Apple M2 with 8 GB of memory, peaking at about 2 GB. Results reproduce exactly: row order is fixed, and LightGBM runs in deterministic mode.
 
 **Full dataset (optional).** The pipeline reads paths from `config.yaml`. To run on the full dataset (about 49.5 million loans in the standard dataset) from an external drive, download it there, set `raw_dir` and `parquet_dir` to that drive and `file_prefix: historical_data`, then run `make ingest target`. Ingest and target building stream through DuckDB with a 3 GB memory cap and stop if free disk falls below 10 GB. Model training would need a sample of the full table to fit in 8 GB of memory.
 
@@ -70,13 +71,15 @@ src/mcr/
   train.py             fit, score every loan, metrics by period and year
   calibrate.py         Platt / isotonic on 2005, reliability
   reasons.py           adverse-action reason codes
+  hpi.py               FHFA house price index by ZIP3 and state (public), cached
+  house_prices.py      house-price PD overlay and mark-to-market LGD model
   expected_loss.py     LGD, EAD, lifetime multiplier, scenarios, backtest, reserve
   monitoring.py        PSI and calibration by origination quarter
   hmda.py              public HMDA data (CFPB API), cached
   fairlending.py       adverse impact ratios, less discriminatory alternative
   report_*.py          charts
-tests/                 20 tests: ingest checks, target logic, scaling, monotonicity,
-                       calibration, reason codes, LGD, PSI, adverse impact ratio
+tests/                 22 tests: ingest checks, target logic, scaling, monotonicity,
+                       calibration, reason codes, LGD, house prices, PSI, adverse impact ratio
 reports/               every result table (CSV) and chart (PNG)
 docs/                  write-ups for each step
 ```
@@ -87,5 +90,5 @@ Loan-level data is not in this repository (`data/` is git-ignored), in line with
 
 - The **sample files** hold about 3% of the loans in Freddie Mac's standard dataset. Year-level results are stable (about 50,000 loans and roughly 190–2,450 defaults per year), but thin segments are noisy.
 - Only **conforming, fixed-rate loans that Freddie Mac bought** are included. This is not the full mortgage market, and it shows nothing about declined applicants.
-- **Expected loss and the scenarios are illustrative.** Production CECL would forecast house prices and unemployment. Here the severe scenario is calibrated to the 2008 crisis itself.
+- **Expected loss and the scenarios are illustrative.** House prices are the only macro driver: unemployment isn't modeled, which is why the house-price model still explains only half of crisis defaults and the severe scenario is probably too mild.
 - **The fair lending review uses proxies** (metro-area applicant mix, number of borrowers). It is not BISG and has no data on applicants who were turned down.

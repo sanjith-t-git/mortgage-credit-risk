@@ -54,15 +54,16 @@ A lender or investor holding mortgages needs (a) a ranking of default risk at or
 ## 5. Outcomes analysis: expected loss
 
 - **LGD:** 5.3% on 1999–2004 defaults vs 25.2% on 2006–2008 defaults. **EAD:** 98.1% of the original balance. **Lifetime multiplier:** 2.2x, from 2009–2012 loans.
-- **24-month EL backtest:** close in the development years (0.04–0.07% predicted vs 0.02–0.06% actual). **About 25x too low for 2007 loans** (0.06% vs 1.45%) and 5–8x too low for 2009–2012, because LGD stayed elevated as foreclosure timelines lengthened.
-- **Illustrative CECL reserve, 2021–2024 book:** $78M (0.15% of balance), probability-weighted 60/30/10 across baseline, adverse and severe; the baseline alone is $24M.
+- **24-month EL backtest without house prices:** close in the development years (0.04–0.07% predicted vs 0.02–0.06% actual). **About 25x too low for 2007 loans** (0.06% vs 1.45%) and 5–8x too low for 2009–2012.
+- **House-price component** (FHFA index by 3-digit ZIP): a PD overlay on the 2-year local price change and an LGD model on mark-to-market LTV, both fit on 1999–2005 and post-crisis years with 2006–2008 held out. Given actual prices, the 2007 miss falls to about 4x (0.37% vs 1.45%). Crisis LGD is predicted at 20–23% vs 21–30% actual, crisis PD at 0.49 of actual (was 0.31), and crisis AUC rises from 0.782 to 0.815. Fitting on 1999–2004 alone fails (0.37 of actual), because those years had almost no price declines to learn from.
+- **Illustrative CECL reserve, 2021–2024 book:** $60M (0.12% of balance), probability-weighted 60/30/10 across ZIP-level house price scenarios: long-run growth of 4.3% a year ($29M), half a 2007 replay ($90M) and a full 2007 replay ($161M).
 
 ## 6. Limitations and compensating controls
 
 | Limitation | Impact | Control / recommendation |
 |---|---|---|
-| Development years contain no downturn | PD and LGD levels far too low in stress | Scenario overlays (adverse/severe), management overlay when monitoring triggers |
-| LGD has no house-price driver | Severity understated after price declines | Next version: LGD as a function of mark-to-market LTV and foreclosure timeline |
+| Development years contain no downturn | PD and LGD levels far too low in stress | House-price PD and LGD models fit on post-crisis data, plus scenarios; management overlay when monitoring triggers |
+| House prices are the only macro driver | Given actual prices, crisis defaults are still about 2x underpredicted; the severe scenario is likely too mild | Add unemployment to the PD overlay; until then, a qualitative overlay on the severe scenario |
 | Sample files (about 3% of loans) | Thin segments are noisy | Re-estimate on the full dataset (pipeline supports it via `config.yaml`) |
 | Only approved, Freddie-purchased loans | No reject inference; fair lending tests are on approved loans only | Test on application data, including declines, before underwriting use |
 | Rate spread is a lender pricing output | Can't be used as an adverse-action reason | Decision-time variant without it (AUC 0.808 vs 0.823 in normal years) |
@@ -87,3 +88,4 @@ A lender or investor holding mortgages needs (a) a ranking of default risk at or
 | Version | Change |
 |---|---|
 | 1.0 | Initial development: scorecard champion, LightGBM challenger, Platt recalibration on 2005, EL framework, monitoring and fair lending baseline |
+| 1.1 | House prices added: FHFA ZIP3 index, PD overlay and mark-to-market LGD fit with the crisis held out; scenarios became house price paths (replacing crisis-ratio multipliers; weighted reserve $78M → $60M) |
