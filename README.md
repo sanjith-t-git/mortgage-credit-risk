@@ -2,6 +2,10 @@
 
 A credit risk model for fixed-rate US mortgages, built the way a bank's credit risk team would build one: a logistic regression scorecard and a gradient-boosting challenger, tested only on years the models never saw, then taken through calibration, adverse-action reason codes, CECL-style expected loss, drift monitoring and a fair lending review.
 
+**[Open the live dashboard](https://sanjith-t-git.github.io/mortgage-credit-risk/)**
+
+[![The live site: a street of pen-drawn buildings, one per year of Florida loans. In 2007 the model expected 14 of every 1,000 loans to default and 121 did, shown in red](docs/website.png)](https://sanjith-t-git.github.io/mortgage-credit-risk/)
+
 **Data:** Freddie Mac Single-Family Loan-Level Dataset, sample files: 1,375,000 loans originated 1999 to mid-2026 (50,000 per year) and 76 million monthly payment records through June 2026.
 **Stack:** Python, DuckDB on Parquet, optbinning, scikit-learn, LightGBM, public FHFA house price indexes and HMDA data from the CFPB API.
 
