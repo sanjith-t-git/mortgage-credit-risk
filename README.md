@@ -1,6 +1,6 @@
 # Mortgage default risk model on Freddie Mac loan-level data
 
-A credit risk model for 30-year US mortgages, built the way a bank's credit risk team would build one: a logistic regression scorecard and a gradient-boosting challenger, tested only on years the models never saw, then taken through calibration, adverse-action reason codes, CECL-style expected loss, drift monitoring and a fair lending review.
+A credit risk model for fixed-rate US mortgages, built the way a bank's credit risk team would build one: a logistic regression scorecard and a gradient-boosting challenger, tested only on years the models never saw, then taken through calibration, adverse-action reason codes, CECL-style expected loss, drift monitoring and a fair lending review.
 
 **Data:** Freddie Mac Single-Family Loan-Level Dataset, sample files: 1,375,000 loans originated 1999 to mid-2026 (50,000 per year) and 76 million monthly payment records through June 2026.
 **Stack:** Python, DuckDB on Parquet, optbinning, scikit-learn, LightGBM, public FHFA house price indexes and HMDA data from the CFPB API.
@@ -108,3 +108,7 @@ Loan-level data is not in this repository (`data/` is git-ignored), in line with
 - Only **conforming, fixed-rate loans that Freddie Mac bought** are included. This is not the full mortgage market, and it shows nothing about declined applicants.
 - **Expected loss and the scenarios are illustrative.** House prices are the only macro driver: unemployment isn't modeled, which is why the house-price model still explains only half of crisis defaults and the severe scenario is probably too mild.
 - **The fair lending review uses proxies** (metro-area applicant mix, number of borrowers). It is not BISG and has no data on applicants who were turned down.
+
+## License
+
+The code is under the [MIT License](LICENSE). The loan data belongs to Freddie Mac and is not included.
