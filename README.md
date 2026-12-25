@@ -21,6 +21,20 @@ A credit risk model for 30-year US mortgages, built the way a bank's credit risk
 
 ![Default rate by origination year](reports/default_rate_by_vintage.png)
 
+## The website
+
+**See it live: https://sanjith-t-git.github.io/mortgage-credit-risk/**
+
+`web/` is an interactive version, drawn like a pen sketch. Each building on the street is one year of loans, and each window is one loan in 1,000 that defaulted: black up to what the model expected, red above it. Pick any state, then score a loan of your own with the real scorecard. For Florida loans made in 2007, the model expected 14 defaults per 1,000 and 121 happened.
+
+The scoring runs in the browser, and tests check it against the Python models. Only group totals are published.
+
+```bash
+make web                 # rebuild the site's data from the loan files
+cd web && npm install
+npm run dev              # or: npm run build, npm test
+```
+
 ## How it was built
 
 | Step | What | Details |
@@ -78,6 +92,8 @@ src/mcr/
   hmda.py              public HMDA data (CFPB API), cached
   fairlending.py       adverse impact ratios, less discriminatory alternative
   report_*.py          charts
+  web_export.py        data for the website
+web/                   the website, with tests against the Python models
 tests/                 22 tests: ingest checks, target logic, scaling, monotonicity,
                        calibration, reason codes, LGD, house prices, PSI, adverse impact ratio
 reports/               every result table (CSV) and chart (PNG)

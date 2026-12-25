@@ -6,7 +6,7 @@
 
 PY := .venv/bin/python
 
-.PHONY: setup all ingest target models calibrate reasons expected_loss monitoring fairlending test clean-results
+.PHONY: setup all ingest target models calibrate reasons expected_loss monitoring fairlending web test clean-results
 
 setup:
 	python3 -m venv .venv
@@ -42,6 +42,10 @@ monitoring:
 fairlending:
 	$(PY) -m mcr.hmda
 	$(PY) -m mcr.fairlending
+
+# Data for the website in web/ (group totals and model weights only).
+web:
+	$(PY) -m mcr.web_export
 
 test:
 	$(PY) -m pytest -q -p no:warnings

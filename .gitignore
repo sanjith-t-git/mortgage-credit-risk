@@ -11,3 +11,9 @@ artifacts/
 # working notes, kept local
 BRIEF.md
 PLAN.md
+
+# website
+web/node_modules/
+web/dist/
+# group totals only, needed by the website
+!web/public/data/

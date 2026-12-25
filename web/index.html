@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Could a mortgage model have seen 2008 coming?</title>
+<meta name="description" content="A street of real home loans, 1999 to 2023. Black is what my model expected. Red is what it missed.">
+<meta name="theme-color" content="#f6f3ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f6f3ec'/%3E%3Cpath d='M6 15l10-9 10 9M8 14v13h16V14' fill='none' stroke='%23c2331b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&display=swap">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<header><span>Could a mortgage model have seen 2008?</span><a href="#loan">Try a loan</a><a href="#missed">What it missed</a><a href="#built">How I built it</a></header>
+<main>
+<div id="street">
+  <div class="say">
+    <h1>Could a mortgage model have seen 2008 coming?</h1>
+    <p class="lead">In <select id="place" aria-label="Where the loans were made"></select>, <span id="read" aria-live="polite"></span></p>
+    <p class="soft" id="key">Each building is a year of loans, and each window is one loan in 1,000 that went bad. Black is what my model expected. <span class="red">Red is what it missed.</span> Point at a building to see its year.</p>
+    <label class="check"><input type="checkbox" id="prices"> Let the model see what home prices did</label>
+  </div>
+  <div class="road"><div class="lots"><canvas></canvas><div id="years"></div></div></div>
+</div>
+<section id="loan"></section><section id="missed"></section><section id="built"></section>
+</main>
+<noscript><p style="padding:2rem">This page needs JavaScript.</p></noscript>
+</body>
+</html>
