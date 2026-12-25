@@ -23,6 +23,6 @@ test('house-price models match Python', () => {
 test('every group has what the street needs', () => {
   for (const [place, years] of Object.entries(cohorts)) for (const [year, c] of Object.entries(years)) {
     assert.ok(c.n >= 300 && c.d >= 0 && c.d <= c.n, `${place} ${year}`);
-    assert.equal(c.price.length, 9); assert.ok(1000 * c.d / c.n < 150 && c.pd > 0 && c.pd_hpi > 0, `${place} ${year}`);
+    assert.ok(Math.abs(c.price) < 1); assert.ok(1000 * c.d / c.n < 150 && c.pd > 0 && c.pd_hpi > 0, `${place} ${year}`);
   }
 });

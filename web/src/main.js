@@ -26,7 +26,7 @@ function read() {
   for (const b of $('#years').children) b.setAttribute('aria-pressed', +b.dataset.y === pick.year);
   if (!c) $('#read').textContent = `fewer than 300 loans were made in ${pick.year}, so I left that year out.`;
   else {
-    const fell = c.price[8];
+    const fell = c.price;
     $('#read').innerHTML = `my model expected <b>${Math.round(plan(c))}</b> of every 1,000 loans made in ${pick.year} to go bad within two years. The real number was <b class="${rate(c) > plan(c) ? 'red' : ''}">${Math.round(rate(c))}</b>. Home prices went ${fell < 0 ? 'down' : 'up'} ${Math.abs(100 * fell).toFixed(0)}%.${c.d < 20 ? ` Only ${c.d} loans went bad here, so read it loosely.` : ''}`;
   }
   showLoan();
@@ -65,7 +65,7 @@ function showLoan() {
     fico: loan.fico, orig_ltv: ltv, orig_cltv: ltv, orig_dti: loan.dti, amount: 200000, rate_spread: 0,
     mi_pct: loan.down < 20 ? 25 : 0, num_borrowers: 1, term_bucket: '>20y', channel: 'R', property_type: 'SF',
   });
-  const then = c && pdWithPrices(model, pd, c.price[8]);
+  const then = c && pdWithPrices(model, pd, c.price);
   $('#calm').textContent = per1000(pd);
   $('#crash').innerHTML = c ? `<b>${per1000(then)}</b> with the home prices of ${pick.year} in ${where(pick.place)}.` : '';
   homes = [Math.round(1000 * pd), Math.round(1000 * (then ?? pd))]; drawHomes();

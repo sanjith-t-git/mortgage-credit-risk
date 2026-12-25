@@ -32,7 +32,6 @@ from mcr.reasons import REASON_TEXT, load_models
 MIN_LOANS = 300
 VINTAGES = range(1999, 2024)  # later years: the 8-quarter house price window is not complete
 TERRITORIES = {"PR", "GU", "VI"}  # not on the site's map, and no full price index
-QUARTERS = 9  # origination quarter plus 8
 OUT = PROJECT_ROOT / "web" / "public" / "data"
 
 
@@ -85,11 +84,6 @@ def prepare(cfg):
     df["pd_hpi"] = pd_model.predict(df.pd_scorecard_cal, df.hpa_8q.fillna(0))
     df["el_base"] = df.pd_scorecard_cal * el.apply_lgd(df, seg, band, overall) * ccf * df.orig_upb
     df["el_hpi"] = df.pd_hpi * lgd_model.predict(X) * ccf * df.orig_upb
-    q0 = hpi.qindex(df.vintage, df.vintage_q)
-    for k in range(QUARTERS):
-        g = hpi.growth(zip_hpi, state_hpi, df.zip3, df.state, q0, q0 + k)
-        df[f"g{k}"] = g
-    df["g12"] = df.hpa_12q
     return df, pd_model, lgd_model, {"lgd": seg, "ccf": ccf}
 
 
@@ -101,8 +95,7 @@ def cohort(g: pd.DataFrame) -> dict:
         "n": n, "d": d,
         "pd": round(float(g.pd_scorecard_cal.mean()), 5),
         "pd_hpi": round(float(g.pd_hpi.mean()), 5),
-        "price": [round(float(g[f"g{k}"].mean()), 4) for k in range(QUARTERS)],
-        "price12": round(float(g.g12.mean()), 4),
+        "price": round(float(g.hpa_8q.median()), 4),  # two years on, as in reports/expected_loss_by_vintage.csv
         "loss_bps": round(1e4 * float(bad.realized_loss.sum() / upb), 2),
         "el_bps": round(1e4 * float(g.el_base.sum() / upb), 2),
         "el_hpi_bps": round(1e4 * float(g.el_hpi.sum() / upb), 2),
@@ -188,7 +181,7 @@ def main() -> int:
     for st, y in [("US", "2006"), ("FL", "2006"), ("FL", "2007"), ("NV", "2006"), ("CA", "2007"), ("TX", "2007")]:
         c = cohorts.get(st, {}).get(y)
         if c:
-            print(st, y, c["n"], c["d"], "pd", c["pd"], c["pd_hpi"], "price", c["price"][-1], "bps", c["loss_bps"], c["el_bps"], c["el_hpi_bps"])
+            print(st, y, c["n"], c["d"], "pd", c["pd"], c["pd_hpi"], "price", c["price"], "bps", c["loss_bps"], c["el_bps"], c["el_hpi_bps"])
     return 0
 
 
